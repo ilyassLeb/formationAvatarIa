@@ -1,0 +1,109 @@
+@page
+@model IlyassFormation.Pages.ManageModel
+@{
+    ViewData["Title"] = "Studio de Création";
+    ViewData["Nav"] = "studio";
+}
+
+<section class="shell" style="padding-top:46px;">
+    <span class="eyebrow"><span class="live-dot"></span> Studio Auteur</span>
+    <h1 style="font-size:clamp(2rem,4.5vw,3rem);margin-top:16px;">Concevez des modules d'apprentissage guidés par l'IA.</h1>
+    <p style="color:var(--muted);max-width:58ch;margin-top:12px;">Créez un module et intégrez vos connaissances. Votre tuteur virtuel s'appuiera exclusivement sur le support pédagogique défini ci-dessous pour enseigner.</p>
+
+    @if (!string.IsNullOrEmpty(Model.Flash))
+    {
+        <div class="flash"><span class="live-dot"></span> @Model.Flash</div>
+    }
+</section>
+
+<section class="shell studio">
+    <!-- Formulaire d'édition/création -->
+    <form class="panel reveal" method="post" asp-page-handler="Create" enctype="multipart/form-data">
+        <h2 class="panel__title">Nouveau module</h2>
+        <p class="panel__hint">Seul le titre est obligatoire — toutefois, plus votre support est riche, plus l'expérience pédagogique sera pertinente.</p>
+
+        <div class="field">
+            <label asp-for="Input.Titre">Titre du module</label>
+            <input class="input" asp-for="Input.Titre" placeholder="ex. Les fondamentaux du SQL moderne" autocomplete="off" />
+            <span class="val-err" asp-validation-for="Input.Titre"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Input.Description">Résumé / Description courte</label>
+            <input class="input" asp-for="Input.Description" placeholder="Aperçu rapide visible sur le catalogue" autocomplete="off" />
+        </div>
+
+        <div class="field-row">
+            <div class="field">
+                <label asp-for="Input.CategorieId">Domaine / Catégorie</label>
+                <select class="select" asp-for="Input.CategorieId" asp-items="Model.CategoryOptions">
+                    <option value="">— Non catégorisé —</option>
+                </select>
+            </div>
+            <div class="field">
+                <label asp-for="Input.DureeHeures">Volume horaire (h)</label>
+                <input class="input" type="number" min="0" asp-for="Input.DureeHeures" placeholder="ex. 2" />
+            </div>
+        </div>
+
+        <div class="field">
+            <label asp-for="Input.Prix">Tarif (€)</label>
+            <input class="input" type="number" min="0" step="0.01" asp-for="Input.Prix" placeholder="ex. 49" />
+        </div>
+
+        <div class="field">
+            <label asp-for="MaterialFile">Importer un document de cours (.md)</label>
+            <input class="input" type="file" asp-for="MaterialFile" accept=".md,.markdown,.txt" />
+            <span class="field-note">Optionnel — le contenu du fichier Markdown servira de base de connaissances à l'IA (remplace la saisie manuelle).</span>
+            <span class="val-err" asp-validation-for="MaterialFile"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Input.Contenu">…ou saisissez directement le contenu pédagogique</label>
+            <textarea class="textarea" asp-for="Input.Contenu" placeholder="Structurez votre leçon : concepts clés, exemples pratiques, définitions et étapes. L'avatar utilisera ces éléments pour répondre aux apprenants."></textarea>
+            <span class="field-note">Conseil : Privilégiez des synthèses claires — environ 1 500 caractères sont transmis en priorité au tuteur par session.</span>
+        </div>
+
+        <button type="submit" class="btn btn--primary">Publier le module</button>
+    </form>
+
+    <!-- Liste des cours existants -->
+    <div class="reveal">
+        <div class="sec-head" style="margin-top:0;padding-top:0;border-top:none;">
+            <h2>Vos modules créés</h2>
+            <span class="count">@Model.Formations.Count.ToString("00") modules</span>
+        </div>
+
+        @if (!Model.Formations.Any())
+        {
+            <div class="empty">Vous n'avez créé aucun module pour le moment. Remplissez le formulaire à gauche pour lancer votre premier cours.</div>
+        }
+        else
+        {
+            <div class="roster">
+                @foreach (var f in Model.Formations)
+                {
+                    var hasMaterial = !string.IsNullOrWhiteSpace(f.Contenu);
+                    <div class="roster__item">
+                        <div>
+                            <h4>@f.Titre</h4>
+                            <div class="meta">
+                                @f.DureeHeures h · @f.Prix.ToString("0") € ·
+                                <span class="roster__has @(hasMaterial ? "yes" : "no")">
+                                    @(hasMaterial ? "● support configuré" : "○ aucun support")
+                                </span>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <a class="btn btn--ghost" asp-page="/Admin/Modules" asp-route-formationId="@f.Id">Gérer →</a>
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@f.Id"
+                                  onsubmit="return confirm('Confirmez-vous la suppression du module « @f.Titre » ?');">
+                                <button class="icon-btn" title="Supprimer le module" aria-label="Supprimer le module">✕</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>

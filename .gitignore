@@ -1,0 +1,13 @@
+﻿# Compilation .NET
+bin/
+obj/
+.vs/
+
+# Base de données SQLite locale
+*.db
+*.db-shm
+*.db-wal
+
+# Fichiers secrets / local
+appsettings.Development.json
+*.user

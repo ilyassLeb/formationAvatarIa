@@ -1,0 +1,48 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Formations";
+    ViewData["Nav"] = "courses";
+}
+
+<section class="shell hero">
+    <span class="eyebrow hero__eyebrow reveal"><span class="live-dot"></span> Apprentissage Interactif & IA</span>
+    <h1 class="reveal">Votre tuteur IA personnel : posez vos questions, <em>comprenez sans limites.</em></h1>
+    <p class="hero__sub reveal">Sélectionnez un programme et lancez votre session immersive. Échangez naturellement à la voix ou au clavier — votre tuteur s'adapte instantanément à votre rythme de compréhension.</p>
+    <div class="hero__meta reveal">
+        <span><b>@Model.Formations.Count</b> modules actifs</span>
+        <span><b>Interactions vocales & écrits</b></span>
+        <span><b>Accès immédiat</b> sans prérequis</span>
+    </div>
+</section>
+
+<section class="shell">
+    <div class="sec-head">
+        <h2>Catalogue des formations</h2>
+        <span class="count">@Model.Formations.Count.ToString("00") modules</span>
+    </div>
+
+    @if (!Model.Formations.Any())
+    {
+        <div class="empty">
+            Aucun module n'est disponible actuellement. Rendez-vous dans le <a asp-page="/Manage">Studio de Création</a> pour publier votre premier cours.
+        </div>
+    }
+    else
+    {
+        <div class="grid">
+            @foreach (var f in Model.Formations)
+            {
+                <a class="card reveal" asp-page="/FormationDetail" asp-route-formationId="@f.Id">
+                    <span class="card__tag">@Model.CategoryLabel(f)</span>
+                    <h3 class="card__title">@f.Titre</h3>
+                    <p class="card__desc">@f.Description</p>
+                    <div class="card__foot">
+                        <span class="card__data"><b>@f.DureeHeures</b> h de cours · <b>@f.Prix.ToString("0")</b> €</span>
+                        <span class="card__go">Découvrir <span class="arrow">→</span></span>
+                    </div>
+                </a>
+            }
+        </div>
+    }
+</section>

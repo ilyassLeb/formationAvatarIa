@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · ILYASS FORMATION</title>
+
+    <!-- Nouvelles Polices Google (Syne + Plus Jakarta Sans + JetBrains Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+    <!-- Style du projet -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="app-container theme-dark">
+
+    <!-- En-tête / Barre de navigation -->
+    <header class="topbar">
+        <div class="shell topbar__inner">
+            <a class="brand" asp-page="/Index">
+                <span class="brand__icon">⚡</span>
+                <span class="brand__text">ILYASS -<span class="brand__highlight">FORMATION</span></span>
+            </a>
+
+            <nav class="nav">
+                <a asp-page="/Index" class="nav__link @(ViewData["Nav"] as string == "courses" ? "is-active" : "")">
+                    📖 Explorer
+                </a>
+                <a asp-page="/Manage" class="nav__link @(ViewData["Nav"] as string == "studio" ? "is-active" : "")">
+                    🚀 Studio de Création
+                </a>
+                <a asp-page="/Admin/Index" class="nav__link nav__link--admin @(ViewData["Nav"] as string == "admin" ? "is-active" : "")">
+                    🛡️ Console Admin
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenu principal -->
+    <main role="main" class="main-content">
+        <div class="shell">
+            @RenderBody()
+        </div>
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="footer">
+        <div class="shell footer__inner">
+            <div class="footer__left">
+                <strong>ILYASS FORMATION</strong> — L'apprentissage interactif propulsé par l'IA
+            </div>
+            <div class="footer__right">
+                Développé avec <span class="badge-tech">.NET 10</span> · Moteur Anam
+            </div>
+        </div>
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
